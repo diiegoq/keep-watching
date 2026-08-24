@@ -14,3 +14,5 @@ data/
 md/
 CLAUDE.md
 AGENTS.md
+
+.env

@@ -11,5 +11,11 @@ def init_db():
     conn.commit()
     conn.close()
 
+def find_movie(conn: sqlite3.Connection, title: str, year: int) -> sqlite3.Row | None:
+    return conn.execute(
+        "SELECT * FROM movies WHERE title = ? AND year = ?",
+        (title, year),
+    ).fetchone()
+
 if __name__ == "__main__":
     init_db()

@@ -2,7 +2,7 @@ import requests
 from keep_watching.config import TMDB_API
 
 
-def search_movie(title: str, year: int) -> None: 
+def search_movie_id(title: str, year: int) -> str | None: 
     print(title, year, "----")
     url = f"https://api.themoviedb.org/3/search/movie?query={title}&include_adult=false&page=1"
 
@@ -20,5 +20,7 @@ def search_movie(title: str, year: int) -> None:
 
     if year - 1 <= int(first_hit["release_date"][:4]) <= year + 1: 
         print(first_hit["id"], first_hit["original_title"], first_hit["release_date"])
-    else:
-        print("not found")
+        return first_hit["id"]
+
+    print("not found")
+    return

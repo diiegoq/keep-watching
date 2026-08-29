@@ -2,7 +2,7 @@ import csv
 import sqlite3
 from keep_watching.config import WATCHED_CSV, DB_PATH
 from keep_watching.db import init_db, find_movie
-from keep_watching.tmdb_client import search_movie_id
+from keep_watching.tmdb_client import search_movie_id, get_movie_details
 
 def main():
     init_db()
@@ -27,6 +27,7 @@ def main():
                         # TO-DO insert movie on unmatched
                     else:
                         pass
+                        tmdb_movie = get_movie_details(tmdb_movie_id)
                         # TO-DO query movie details
                         # TO-DO query collection on tmdb
                         # TO-DO insert movie on db

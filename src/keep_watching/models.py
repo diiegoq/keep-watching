@@ -11,6 +11,6 @@ class WatchedEntry:
 class Movie:
     id: int
     title: str
-    year: int | None
-    release_date: date | None
+    year: int
+    release_date: date
     collection_id: int | None

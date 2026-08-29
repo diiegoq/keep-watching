@@ -20,7 +20,6 @@ def main():
                 i += 1 
                 if i > 3: break
                 if not movie: 
-                    # WIP: query movie on tmdb
                     tmdb_movie_id = search_movie_id(movie_title, release_year)
                     if not tmdb_movie_id: 
                         pass
@@ -28,7 +27,6 @@ def main():
                     else:
                         pass
                         tmdb_movie = get_movie_details(tmdb_movie_id)
-                        # TO-DO query movie details
                         # TO-DO query collection on tmdb
                         # TO-DO insert movie on db
                         # TO-DO insert collection on db

@@ -9,8 +9,8 @@ class WatchedEntry:
 
 @dataclass 
 class Movie:
-    id: str
+    id: int
     title: str
     year: int | None
     release_date: date | None
-    collection_id: str | None
+    collection_id: int | None

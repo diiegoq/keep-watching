@@ -9,7 +9,6 @@ HEADERS = {
 }
 
 def search_movie_id(title: str, year: int) -> int | None:
-    print(title, year, "----")
     response = requests.get(
         "https://api.themoviedb.org/3/search/movie",
         headers=HEADERS,
@@ -31,10 +30,8 @@ def search_movie_id(title: str, year: int) -> int | None:
     first_hit = results[0]
 
     if year - 1 <= int(first_hit["release_date"][:4]) <= year + 1:
-        print(first_hit["id"], first_hit["original_title"], first_hit["release_date"])
         return first_hit["id"]
 
-    print("not found")
     return
 
 def get_movie_details(movie_id: int) -> Movie:

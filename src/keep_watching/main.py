@@ -1,6 +1,6 @@
 import csv
 import sqlite3
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from keep_watching.models import WatchedEntry
 from keep_watching.config import WATCHED_CSV, DB_PATH, COLLECTION_REFRESH_AFTER
 from keep_watching.db import init_db, find_movie, find_collection, insert_movie, insert_collection, insert_unmatched, insert_entry
@@ -13,11 +13,12 @@ def main():
         reader = csv.DictReader(file, delimiter=",")
 
         with sqlite3.connect(DB_PATH) as conn:
-            unmatched = False
             i = 1
             for row in reader:
                 if i > 10: break
                 i += 1
+
+                is_unmatched = False
                 entry = WatchedEntry(
                     title=row["Name"],
                     year=int(row["Year"]),
@@ -31,36 +32,29 @@ def main():
 
                     if not tmdb_movie_id:
                         insert_unmatched(conn, entry, "Movie not found on TMDB.")
-                        unmatched = True
+                        is_unmatched = True
                     else:
-                        tmdb_movie = get_movie_details(tmdb_movie_id)
-                        movie = tmdb_movie
+                        movie = get_movie_details(tmdb_movie_id)
 
-                        if tmdb_movie.collection_id is not None:
-                            collection = find_collection(conn, tmdb_movie.collection_id)
+                        if movie.collection_id is not None:
+                            collection = find_collection(conn, movie.collection_id)
                             fetch_collection = collection is None
 
                             if collection:
                                 fetched_at = datetime.fromisoformat(collection.fetched_at)
-                                if fetched_at < datetime.now(timezone.utc) - COLLECTION_REFRESH_AFTER:
-                                    fetch_collection = True
+                                fetch_collection = fetched_at < datetime.now(timezone.utc) - COLLECTION_REFRESH_AFTER
 
                             if fetch_collection:
-                                tmdb_collection, movie_ids = get_collection_details(tmdb_movie.collection_id)
+                                tmdb_collection, movie_ids = get_collection_details(movie.collection_id)
                                 insert_collection(conn, tmdb_collection)
                                 for movie_id in movie_ids:
-                                    collection_movie = get_movie_details(movie_id)
-                                    insert_movie(conn, collection_movie)
-
-
-
-                if not unmatched:
+                                    if movie_id == movie.id: continue
+                                    insert_movie(conn, get_movie_details(movie_id))
+                        insert_movie(conn, movie)
+                if not is_unmatched:
                     entry.movie_id = movie.id
-                    insert_movie(conn, movie)
 
                 insert_entry(conn, entry)
-
-                unmatched = False
 
 if __name__ == "__main__":
     main()

@@ -5,19 +5,19 @@ from datetime import date
 class WatchedEntry:
     title: str
     year: int | None
-    watched_date: date | None
+    watched_date: str | None
     movie_id: int | None
 
-@dataclass 
+@dataclass
 class Movie:
     id: int
     title: str
     year: int | None
-    release_date: date | None
+    release_date: str | None
     collection_id: int | None
 
 @dataclass
 class Collection:
     id: int
     name: str
-    fetched_at: date
+    fetched_at: str

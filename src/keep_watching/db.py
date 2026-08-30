@@ -66,7 +66,7 @@ def insert_unmatched(conn: sqlite3.Connection, entry: WatchedEntry, reason: str)
         INSERT INTO unmatched (title, year, watched_date, reason)
         VALUES (?, ?, ?, ?)
         """,
-        (entry.title, entry.year, entry.watched_date.isoformat() if entry.watched_date else None, reason),
+        (entry.title, entry.year, entry.watched_date, reason),
     )
 
 def insert_entry(conn: sqlite3.Connection, entry: WatchedEntry) -> None:
@@ -75,7 +75,7 @@ def insert_entry(conn: sqlite3.Connection, entry: WatchedEntry) -> None:
         INSERT INTO entries (title, year, watched_date, movie_id)
         VALUES (?, ?, ?, ?)
         """,
-        (entry.title, entry.year, entry.watched_date.isoformat() if entry.watched_date else None, entry.movie_id),
+        (entry.title, entry.year, entry.watched_date, entry.movie_id),
     )
 
 if __name__ == "__main__":

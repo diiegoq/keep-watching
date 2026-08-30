@@ -1,6 +1,7 @@
 import requests
+from datetime import datetime, timezone
 from keep_watching.config import TMDB_API
-from keep_watching.models import Movie
+from keep_watching.models import Movie, Collection
 
 HEADERS = {
     "accept": "application/json",
@@ -52,7 +53,37 @@ def get_movie_details(movie_id: int) -> Movie:
     return Movie(
         id=result["id"],
         title=result["original_title"],
-        year=int(result["release_date"][:4]),
-        release_date=result["release_date"],
+        year=int(result["release_date"][:4]) if result.get("release_date") else None,
+        release_date=result.get("release_date") or None,
         collection_id=collection["id"] if collection else None,
     )
+
+def get_collection_details(collection_id: int) -> tuple[Collection, list[Movie]]:
+    response = requests.get(
+        f"https://api.themoviedb.org/3/collection/{collection_id}",
+        headers=HEADERS,
+        timeout=10,
+    )
+
+    response.raise_for_status()
+
+    result = response.json()
+
+    collection = Collection(
+        id=result["id"],
+        name=result["original_name"],
+        fetched_at=datetime.now(timezone.utc).isoformat(),
+    )
+
+    movies = []
+    for part in result["parts"]:
+        movies.append(Movie(
+            id=part["id"],
+            title=part["title"],
+            year=int(part["release_date"][:4]) if part.get("release_date") else None,
+            release_date=part.get("release_date") or None,
+            collection_id=collection.id,
+        ))
+
+    return collection, movies
+

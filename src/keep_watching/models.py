@@ -15,6 +15,7 @@ class Movie:
     year: int | None
     release_date: str | None
     collection_id: int | None
+    fetched_at: str
 
 @dataclass
 class Collection:

@@ -1,6 +1,6 @@
 import sqlite3
 from keep_watching.config import DB_PATH, SCHEMA_PATH
-from keep_watching.models import Collection, Movie
+from keep_watching.models import Collection, Movie, WatchedEntry
 
 def init_db():
     schema = SCHEMA_PATH.read_text(encoding="utf-8")
@@ -50,6 +50,24 @@ def insert_movie(conn: sqlite3.Connection, movie: Movie) -> None:
         VALUES (?, ?, ?, ?, ?)
         """,
         (movie.id, movie.title, movie.year, movie.release_date, movie.collection_id),
+    )
+
+def insert_unmatched(conn: sqlite3.Connection, entry: WatchedEntry, reason: str) -> None:
+    conn.execute(
+        """
+        INSERT INTO unmatched (title, year, watched_date, reason)
+        VALUES (?, ?, ?, ?)
+        """,
+        (entry.title, entry.year, entry.watched_date.isoformat() if entry.watched_date else None, reason),
+    )
+
+def insert_entry(conn: sqlite3.Connection, entry: WatchedEntry) -> None:
+    conn.execute(
+        """
+        INSERT INTO entries (title, year, watched_date, movie_id)
+        VALUES (?, ?, ?, ?)
+        """,
+        (entry.title, entry.year, entry.watched_date.isoformat() if entry.watched_date else None, entry.movie_id),
     )
 
 if __name__ == "__main__":

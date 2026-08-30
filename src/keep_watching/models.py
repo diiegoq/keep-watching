@@ -6,6 +6,7 @@ class WatchedEntry:
     title: str
     year: int | None
     watched_date: date | None
+    movie_id: int | None
 
 @dataclass 
 class Movie:

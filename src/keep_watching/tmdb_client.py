@@ -8,7 +8,7 @@ HEADERS = {
     "Authorization": f"Bearer {TMDB_API}",
 }
 
-def search_movie_id(title: str, year: int) -> int | None: 
+def search_movie_id(title: str, year: int) -> int | None:
     print(title, year, "----")
     response = requests.get(
         "https://api.themoviedb.org/3/search/movie",
@@ -27,10 +27,10 @@ def search_movie_id(title: str, year: int) -> int | None:
     results = response.json().get("results", [])
     if not results:
         return None
-    
+
     first_hit = results[0]
 
-    if year - 1 <= int(first_hit["release_date"][:4]) <= year + 1: 
+    if year - 1 <= int(first_hit["release_date"][:4]) <= year + 1:
         print(first_hit["id"], first_hit["original_title"], first_hit["release_date"])
         return first_hit["id"]
 
@@ -56,6 +56,7 @@ def get_movie_details(movie_id: int) -> Movie:
         year=int(result["release_date"][:4]) if result.get("release_date") else None,
         release_date=result.get("release_date") or None,
         collection_id=collection["id"] if collection else None,
+        fetched_at=datetime.now(timezone.utc).isoformat(),
     )
 
 def get_collection_details(collection_id: int) -> tuple[Collection, list[int]]:

@@ -18,14 +18,15 @@ def find_movie(conn: sqlite3.Connection, title: str, year: int) -> Movie | None:
         (title, year),
     ).fetchone()
 
-    if not row: return 
+    if not row: return
 
     return Movie(
         id=row[0],
         title=row[1],
         year=row[2],
         release_date=row[3],
-        collection_id=row[4]
+        collection_id=row[4],
+        fetched_at=row[5]
     )
 
 def find_collection(conn: sqlite3.Connection, collection_id: int) -> Collection | None:
@@ -37,8 +38,8 @@ def find_collection(conn: sqlite3.Connection, collection_id: int) -> Collection 
     if not row: return
 
     return Collection(
-        id=row[0], 
-        name=row[1], 
+        id=row[0],
+        name=row[1],
         fetched_at=row[2]
     )
 
@@ -54,10 +55,10 @@ def insert_collection(conn: sqlite3.Connection, collection: Collection) -> None:
 def insert_movie(conn: sqlite3.Connection, movie: Movie) -> None:
     conn.execute(
         """
-        INSERT OR REPLACE INTO movies (id, title, year, release_date, collection_id)
-        VALUES (?, ?, ?, ?, ?)
+        INSERT OR REPLACE INTO movies (id, title, year, release_date, collection_id, fetched_at)
+        VALUES (?, ?, ?, ?, ?, ?)
         """,
-        (movie.id, movie.title, movie.year, movie.release_date, movie.collection_id),
+        (movie.id, movie.title, movie.year, movie.release_date, movie.collection_id, movie.fetched_at),
     )
 
 def insert_unmatched(conn: sqlite3.Connection, entry: WatchedEntry, reason: str) -> None:

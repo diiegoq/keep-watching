@@ -28,11 +28,19 @@ def find_movie(conn: sqlite3.Connection, title: str, year: int) -> Movie | None:
         collection_id=row[4]
     )
 
-def find_collection(conn: sqlite3.Connection, collection_id: int) -> sqlite3.Row | None:
-    return conn.execute(
+def find_collection(conn: sqlite3.Connection, collection_id: int) -> Collection | None:
+    row = conn.execute(
         "SELECT * FROM collections WHERE id = ?",
         (collection_id,),
     ).fetchone()
+
+    if not row: return
+
+    return Collection(
+        id=row[0], 
+        name=row[1], 
+        fetched_at=row[2]
+    )
 
 def insert_collection(conn: sqlite3.Connection, collection: Collection) -> None:
     conn.execute(

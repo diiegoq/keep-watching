@@ -1,8 +1,10 @@
 import csv
 import sqlite3
-from keep_watching.config import WATCHED_CSV, DB_PATH
-from keep_watching.db import init_db, find_movie
-from keep_watching.tmdb_client import search_movie_id, get_movie_details
+from datetime import date, datetime, timezone
+from keep_watching.models import WatchedEntry
+from keep_watching.config import WATCHED_CSV, DB_PATH, COLLECTION_REFRESH_AFTER
+from keep_watching.db import init_db, find_movie, find_collection, insert_movie, insert_collection, insert_unmatched, insert_entry
+from keep_watching.tmdb_client import search_movie_id, get_movie_details, get_collection_details
 
 def main():
     init_db()
@@ -11,30 +13,54 @@ def main():
         reader = csv.DictReader(file, delimiter=",")
 
         with sqlite3.connect(DB_PATH) as conn:
-            # WIP: testing fetch tmdb with 3 movies at a time
-            i = 0
+            unmatched = False
+            i = 1
             for row in reader:
-                movie_title = row["Name"]
-                release_year = int(row["Year"])
-                movie = find_movie(conn, movie_title, release_year)
-                i += 1 
-                if i > 3: break
-                if not movie: 
-                    tmdb_movie_id = search_movie_id(movie_title, release_year)
-                    if not tmdb_movie_id: 
-                        pass
-                        # TO-DO insert movie on unmatched
-                    else:
-                        pass
-                        tmdb_movie = get_movie_details(tmdb_movie_id)
-                        # TO-DO query collection on tmdb
-                        # TO-DO insert movie on db
-                        # TO-DO insert collection on db
-                        # if not success
-                else: 
-                    print("movie found") 
+                if i > 10: break
+                i += 1
+                entry = WatchedEntry(
+                    title=row["Name"],
+                    year=int(row["Year"]),
+                    watched_date=row["Date"],
+                    movie_id=None
+                )
+                movie = find_movie(conn, entry.title, entry.year)
 
-                # TO-DO insert entry in db  
+                if movie is None:
+                    tmdb_movie_id = search_movie_id(entry.title, entry.year)
+
+                    if not tmdb_movie_id:
+                        insert_unmatched(conn, entry, "Movie not found on TMDB.")
+                        unmatched = True
+                    else:
+                        tmdb_movie = get_movie_details(tmdb_movie_id)
+                        movie = tmdb_movie
+
+                        if tmdb_movie.collection_id is not None:
+                            collection = find_collection(conn, tmdb_movie.collection_id)
+                            fetch_collection = collection is None
+
+                            if collection:
+                                fetched_at = datetime.fromisoformat(collection.fetched_at)
+                                if fetched_at < datetime.now(timezone.utc) - COLLECTION_REFRESH_AFTER:
+                                    fetch_collection = True
+
+                            if fetch_collection:
+                                tmdb_collection, movie_ids = get_collection_details(tmdb_movie.collection_id)
+                                insert_collection(conn, tmdb_collection)
+                                for movie_id in movie_ids:
+                                    collection_movie = get_movie_details(movie_id)
+                                    insert_movie(conn, collection_movie)
+
+
+
+                if not unmatched:
+                    entry.movie_id = movie.id
+                    insert_movie(conn, movie)
+
+                insert_entry(conn, entry)
+
+                unmatched = False
 
 if __name__ == "__main__":
     main()

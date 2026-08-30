@@ -46,8 +46,11 @@ def find_collection(conn: sqlite3.Connection, collection_id: int) -> Collection 
 def insert_collection(conn: sqlite3.Connection, collection: Collection) -> None:
     conn.execute(
         """
-        INSERT OR REPLACE INTO collections (id, name, fetched_at)
+        INSERT INTO collections (id, name, fetched_at)
         VALUES (?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
+            name = excluded.name,
+            fetched_at = excluded.fetched_at
         """,
         (collection.id, collection.name, collection.fetched_at),
     )
@@ -55,8 +58,14 @@ def insert_collection(conn: sqlite3.Connection, collection: Collection) -> None:
 def insert_movie(conn: sqlite3.Connection, movie: Movie) -> None:
     conn.execute(
         """
-        INSERT OR REPLACE INTO movies (id, title, year, release_date, collection_id, fetched_at)
+        INSERT INTO movies (id, title, year, release_date, collection_id, fetched_at)
         VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
+            title = excluded.title,
+            year = excluded.year,
+            release_date = excluded.release_date,
+            collection_id = excluded.collection_id,
+            fetched_at = excluded.fetched_at
         """,
         (movie.id, movie.title, movie.year, movie.release_date, movie.collection_id, movie.fetched_at),
     )

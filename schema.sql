@@ -9,8 +9,8 @@ CREATE TABLE IF NOT EXISTS collections (
 CREATE TABLE IF NOT EXISTS movies (
     id INTEGER PRIMARY KEY, -- TMDB movie ID
     title TEXT NOT NULL, 
-    year INTEGER NOT NULL, 
-    release_date TEXT NOT NULL, -- ISO date
+    year INTEGER, 
+    release_date TEXT, -- ISO date
     collection_id INTEGER REFERENCES collections (id)
 );
 

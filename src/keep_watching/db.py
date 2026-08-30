@@ -33,5 +33,24 @@ def find_collection(conn: sqlite3.Connection, collection_id: int) -> sqlite3.Row
         "SELECT * FROM collections WHERE id = ?",
         (collection_id,),
     ).fetchone()
+
+def insert_collection(conn: sqlite3.Connection, collection: Collection) -> None:
+    conn.execute(
+        """
+        INSERT OR REPLACE INTO collections (id, name, fetched_at)
+        VALUES (?, ?, ?)
+        """,
+        (collection.id, collection.name, collection.fetched_at),
+    )
+
+def insert_movie(conn: sqlite3.Connection, movie: Movie) -> None:
+    conn.execute(
+        """
+        INSERT OR REPLACE INTO movies (id, title, year, release_date, collection_id)
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        (movie.id, movie.title, movie.year, movie.release_date, movie.collection_id),
+    )
+
 if __name__ == "__main__":
     init_db()

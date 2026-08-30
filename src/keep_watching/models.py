@@ -11,6 +11,12 @@ class WatchedEntry:
 class Movie:
     id: int
     title: str
-    year: int
-    release_date: date
+    year: int | None
+    release_date: date | None
     collection_id: int | None
+
+@dataclass
+class Collection:
+    id: int
+    name: str
+    fetched_at: date

@@ -58,7 +58,7 @@ def get_movie_details(movie_id: int) -> Movie:
         collection_id=collection["id"] if collection else None,
     )
 
-def get_collection_details(collection_id: int) -> tuple[Collection, list[Movie]]:
+def get_collection_details(collection_id: int) -> tuple[Collection, list[int]]:
     response = requests.get(
         f"https://api.themoviedb.org/3/collection/{collection_id}",
         headers=HEADERS,
@@ -77,13 +77,7 @@ def get_collection_details(collection_id: int) -> tuple[Collection, list[Movie]]
 
     movies = []
     for part in result["parts"]:
-        movies.append(Movie(
-            id=part["id"],
-            title=part["title"],
-            year=int(part["release_date"][:4]) if part.get("release_date") else None,
-            release_date=part.get("release_date") or None,
-            collection_id=collection.id,
-        ))
+        movies.append(part["id"])
 
     return collection, movies
 

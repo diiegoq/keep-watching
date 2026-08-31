@@ -1,3 +1,4 @@
+import time
 import requests
 from datetime import datetime, timezone
 from keep_watching.config import TMDB_API
@@ -8,20 +9,31 @@ HEADERS = {
     "Authorization": f"Bearer {TMDB_API}",
 }
 
+def tmdb_get(url: str, params: dict | None = None, max_retries: int = 3) -> requests.Response:
+    for _ in range(max_retries):
+        response = requests.get(url, headers=HEADERS, params=params, timeout=10)
+
+        if response.status_code == 429:
+            retry_after = int(response.headers.get("Retry-After", 1))
+            time.sleep(retry_after)
+            continue
+
+        response.raise_for_status()
+        return response
+
+    response.raise_for_status()
+    return response
+
 def search_movie_id(title: str, year: int) -> int | None:
-    response = requests.get(
-        "https://api.themoviedb.org/3/search/movie",
-        headers=HEADERS,
+    response = tmdb_get(
+        url="https://api.themoviedb.org/3/search/movie",
         params={
             "query": title,
             "year": year,
             "include_adult": "false",
-            "page": 1,
-        },
-        timeout=10,
+            "page": 1
+            },
     )
-
-    response.raise_for_status()
 
     results = response.json().get("results", [])
     if not results:
@@ -35,13 +47,9 @@ def search_movie_id(title: str, year: int) -> int | None:
     return
 
 def get_movie_details(movie_id: int) -> Movie:
-    response = requests.get(
-        f"https://api.themoviedb.org/3/movie/{movie_id}",
-        headers=HEADERS,
-        timeout=10,
+    response = tmdb_get(
+        url=f"https://api.themoviedb.org/3/movie/{movie_id}"
     )
-
-    response.raise_for_status()
 
     result = response.json()
 
@@ -57,13 +65,9 @@ def get_movie_details(movie_id: int) -> Movie:
     )
 
 def get_collection_details(collection_id: int) -> tuple[Collection, list[int]]:
-    response = requests.get(
-        f"https://api.themoviedb.org/3/collection/{collection_id}",
-        headers=HEADERS,
-        timeout=10,
+    response = tmdb_get(
+        url=f"https://api.themoviedb.org/3/collection/{collection_id}"
     )
-
-    response.raise_for_status()
 
     result = response.json()
 

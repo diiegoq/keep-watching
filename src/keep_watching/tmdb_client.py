@@ -49,7 +49,7 @@ def get_movie_details(movie_id: int) -> Movie:
 
     return Movie(
         id=result["id"],
-        title=result["original_title"],
+        title=result["title"],
         year=int(result["release_date"][:4]) if result.get("release_date") else None,
         release_date=result.get("release_date") or None,
         collection_id=collection["id"] if collection else None,

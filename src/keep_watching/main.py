@@ -2,12 +2,12 @@ import csv
 import sqlite3
 from datetime import datetime, timezone
 from keep_watching.models import WatchedEntry, Movie
-from keep_watching.config import WATCHED_CSV, DB_PATH, COLLECTION_REFRESH_AFTER
+from keep_watching.config import WATCHED_CSV, DB_PATH, MOVIE_REFETCH_AFTER
 from keep_watching.db import init_db, find_movie, find_collection, insert_movie, insert_collection, insert_unmatched, insert_entry
 from keep_watching.tmdb_client import search_movie_id, get_movie_details, get_collection_details
 
 def is_stale(fetched_at: str) -> bool:
-    return datetime.fromisoformat(fetched_at) < datetime.now(timezone.utc) - COLLECTION_REFRESH_AFTER
+    return datetime.fromisoformat(fetched_at) < datetime.now(timezone.utc) - MOVIE_REFETCH_AFTER
 
 def get_or_refresh_movie(conn: sqlite3.Connection, entry: WatchedEntry) -> Movie | None:
     movie = find_movie(conn, entry.title, entry.year)

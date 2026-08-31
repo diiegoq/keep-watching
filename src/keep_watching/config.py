@@ -18,4 +18,4 @@ load_dotenv(PROJECT_ROOT / ".env")
 TMDB_API = os.environ["TMDB_READ_ACCESS_TOKEN"]
 
 # refetch config
-COLLECTION_REFRESH_AFTER = timedelta(days=180)
+MOVIE_REFETCH_AFTER = timedelta(days=180)

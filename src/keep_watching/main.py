@@ -1,5 +1,6 @@
 import csv
 import sqlite3
+import time
 from datetime import datetime, timezone
 from keep_watching.models import WatchedEntry, Movie
 from keep_watching.config import WATCHED_CSV, DB_PATH, MOVIE_REFETCH_AFTER
@@ -14,6 +15,7 @@ def get_or_refresh_movie(conn: sqlite3.Connection, entry: WatchedEntry) -> Movie
 
     if movie and not is_stale(movie.fetched_at): return movie
 
+    print(f"  fetching: {entry.title} ({entry.year})")
     return process_movie(conn, entry)
 
 def process_movie(conn: sqlite3.Connection, entry: WatchedEntry) -> Movie | None:
@@ -34,20 +36,23 @@ def ensure_collection(conn: sqlite3.Connection, movie: Movie) -> None:
     collection = find_collection(conn, movie.collection_id)
     if collection and not is_stale(collection.fetched_at): return
 
+    print(f"    fetching collection id={movie.collection_id}")
     tmdb_collection, movie_ids = get_collection_details(movie.collection_id)
     insert_collection(conn, tmdb_collection)
+    print(f"    collection: {tmdb_collection.name} ({len(movie_ids)} movies)")
     for movie_id in movie_ids:
         if movie_id != movie.id:
             insert_movie(conn, get_movie_details(movie_id))
 
 def main():
+    start = time.perf_counter()
     init_db()
 
     with open(WATCHED_CSV, newline="", encoding="utf-8") as file:
         reader = csv.DictReader(file, delimiter=",")
 
         with sqlite3.connect(DB_PATH) as conn:
-            for row in reader:
+            for i, row in enumerate(reader):
                 entry = WatchedEntry(
                     title=row["Name"],
                     year=int(row["Year"]),
@@ -55,9 +60,13 @@ def main():
                     movie_id=None
                 )
 
+                print(f"[{i}] {entry.title} ({entry.year})")
                 movie = get_or_refresh_movie(conn, entry)
                 entry.movie_id = movie.id if movie else None
                 insert_entry(conn, entry)
+
+    elapsed = time.perf_counter() - start
+    print(f"\nDone in {elapsed:.1f}s ({elapsed / 60:.1f} min)")
 
 if __name__ == "__main__":
     main()

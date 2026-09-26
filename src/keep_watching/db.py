@@ -3,6 +3,8 @@ from keep_watching.config import DB_PATH, SCHEMA_PATH
 from keep_watching.models import Collection, Movie, WatchedEntry
 
 def init_db():
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+
     schema = SCHEMA_PATH.read_text(encoding="utf-8")
 
     conn = sqlite3.connect(DB_PATH)

@@ -25,24 +25,37 @@ def tmdb_get(url: str, params: dict | None = None, max_retries: int = 3) -> requ
     return response
 
 def search_movie_id(title: str, year: int) -> int | None:
+    ## exact match
     response = tmdb_get(
         url="https://api.themoviedb.org/3/search/movie",
         params={
             "query": title,
-            "year": year,
+            "primary_release_year": year,
             "include_adult": "false",
             "page": 1
             },
     )
 
     results = response.json().get("results", [])
-    if not results:
-        return None
+    if results: return results[0]["id"]
+
+    ## second try: loose year match
+    response = tmdb_get(
+        url="https://api.themoviedb.org/3/search/movie",
+        params={
+            "query": title,
+            "year": year,
+            "include_adult": "false",
+            "page": 1,
+        },
+    )
+
+    results = response.json().get("results", [])
+    if not results: return
 
     first_hit = results[0]
 
-    if year - 1 <= int(first_hit["release_date"][:4]) <= year + 1:
-        return first_hit["id"]
+    if year - 1 <= int(first_hit["release_date"][:4]) <= year + 1: return first_hit["id"]
 
     return
 
@@ -73,7 +86,7 @@ def get_collection_details(collection_id: int) -> tuple[Collection, list[int]]:
 
     collection = Collection(
         id=result["id"],
-        name=result["original_name"],
+        name=result["name"],
         fetched_at=datetime.now(timezone.utc).isoformat(),
     )
 

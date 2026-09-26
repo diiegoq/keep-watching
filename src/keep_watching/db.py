@@ -88,5 +88,39 @@ def insert_entry(conn: sqlite3.Connection, entry: WatchedEntry) -> None:
         (entry.title, entry.year, entry.watched_date, entry.movie_id),
     )
 
+def get_watched_movie_ids(conn: sqlite3.Connection) -> set[int]:
+    rows = conn.execute(
+        """
+        SELECT movie_id
+        FROM entries
+        WHERE movie_id IS NOT NULL
+        """
+    ).fetchall()
+
+    return {row[0] for row in rows}
+
+def get_collection_ids(conn: sqlite3.Connection) -> list[int]:
+    rows = conn.execute(
+        """
+        SELECT DISTINCT collection_id
+        FROM movies
+        WHERE collection_id IS NOT NULL
+        """
+    ).fetchall()
+
+    return [row[0] for row in rows]
+
+def get_movies_by_collection(conn: sqlite3.Connection, collection_id: int) -> list[Movie]:
+    rows = conn.execute(
+        """
+        SELECT *
+        FROM movies
+        WHERE collection_id = ?
+        """,
+        (collection_id,),
+    ).fetchall()
+
+    return [Movie(*row) for row in rows]
+
 if __name__ == "__main__":
     init_db()

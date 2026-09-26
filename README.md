@@ -2,7 +2,7 @@
 
 _are you still watching?_
 
-import your movies watched, get sequels that you can watch.
+Import your movies watched, get sequels that you can watch.
 
 ## How it works
 
@@ -96,7 +96,7 @@ Mission: Impossible Collection
   not seen Mission: Impossible - The Final Reckoning (2025-05-17)
 ```
 
-### Filtering
+#### Filtering
 
 Show only movies you haven't watched:
 
